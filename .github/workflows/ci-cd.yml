@@ -105,7 +105,7 @@ jobs:
       - name: Reproduce DVC pipeline
         run: |
           cd ..
-          dvc repro --file starter/dvc.yaml
+          dvc repro starter/dvc.yaml
 
 
       - name: Run Deepchecks drift validation
