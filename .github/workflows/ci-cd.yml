@@ -104,7 +104,9 @@ jobs:
           python -m pip install dvc
 
       - name: Reproduce DVC pipeline
-        run: dvc repro
+        run: |
+          cd ..
+          dvc repro --file starter/dvc.yaml
 
       - name: Run Deepchecks drift validation
         run: python scripts/run_deepchecks.py
