@@ -31,3 +31,9 @@ mlartifacts/
 .DS_Store
 .idea/
 .vscode/
+
+# Local MLflow tracking database
+mlflow.db
+
+# Local MLflow tracking database
+mlflow.db
