@@ -14,3 +14,7 @@ __pycache__/
 .env
 .ruff_cache/
 .pytest_cache/
+# Local MLflow tracking data and model artifacts
+/mlruns/
+/mlflow.db
+*.safetensors
