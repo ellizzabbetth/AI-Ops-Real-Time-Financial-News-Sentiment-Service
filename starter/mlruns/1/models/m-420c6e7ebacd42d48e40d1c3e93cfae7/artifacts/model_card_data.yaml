@@ -1,0 +1,29 @@
+datasets:
+- FinBERT_market_based/autotrain-data
+tags:
+- finance
+- finbert
+- market
+- financial
+- generated_from_trainer
+- stocks
+- sentiment
+- text-classification
+widget:
+- output:
+  - label: POSITIVE
+    score: 0.14
+  - label: INDECISIVE
+    score: 0.25
+  - label: NEGATIVE
+    score: 0.61
+  text: Asian Stocks Set to Decline Amidst Growth Worries
+- output:
+  - label: POSITIVE
+    score: 0.49
+  - label: INDECISIVE
+    score: 0.3
+  - label: NEGATIVE
+    score: 0.21
+  text: High inflation expectations becoming part of the American consumers behavioral
+    norm

@@ -1,61 +1,49 @@
-# TODO (Task 4)
-# Write a Dockerfile for the FastAPI service using python:3.12-slim as the base image.
-# Documentation: https://docs.docker.com/reference/dockerfile/
-# Task 4: image for the FastAPI sentiment service.
-# Dependencies come from poetry.lock, so the image gets exactly the locked versions.
-# Documentation: https://docs.docker.com/reference/dockerfile/
+# Task 4: Docker image for the FastAPI financial sentiment service
 
-# ---------- Stage 1: install dependencies with Poetry ----------
+# ---------- Stage 1: Install dependencies ----------
 FROM python:3.12-slim AS builder
 
 ENV PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    POETRY_VERSION=2.5.1 \
-    POETRY_NO_INTERACTION=1 \
-    POETRY_VIRTUALENVS_IN_PROJECT=1 \
-    POETRY_CACHE_DIR=/tmp/poetry-cache
-
-RUN pip install "poetry==${POETRY_VERSION}"
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-# Only the dependency files first, so this layer is cached until they change
-COPY pyproject.toml poetry.lock ./
+# Install dependencies from requirements.txt
+COPY requirements.txt .
 
-# --only main: just the API's runtime packages (no pipeline/dev groups)
-# --no-root:   install dependencies only, not the project itself
-# torch comes from the CPU-only source defined in pyproject.toml
-RUN poetry install --only main --no-root \
-    && rm -rf "${POETRY_CACHE_DIR}"
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --upgrade pip \
+    && /opt/venv/bin/pip install -r requirements.txt
 
-# ---------- Stage 2: runtime image (no Poetry, just the virtualenv) ----------
+# ---------- Stage 2: Runtime image ----------
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:${PATH}" \
-    HF_HOME=/home/app/.cache/huggingface
+    PATH="/opt/venv/bin:${PATH}" \
+    HF_HOME=/home/app/.cache/huggingface \
+    PORT=8000
 
 WORKDIR /app
 
-# Run as a non-root user
+# Create a non-root application user.
 RUN useradd --create-home --uid 1000 app
 
-# Copy the installed dependencies and the application code
-COPY --from=builder /app/.venv /app/.venv
+# Copy the installed dependencies.
+COPY --from=builder /opt/venv /opt/venv
+
+# Copy the FastAPI application.
 COPY --chown=app:app app/ ./app/
+
+# Run as a non-root user.
 USER app
 
-# Port the API listens on. 8000 locally; the ECS task definition sets PORT=80.
-ENV PORT=8000
+# Expose the API port.
 EXPOSE 8000
 
-# The model takes a while to load, so allow a generous start period.
-# python:slim has no curl, so the check uses Python's standard library.
+# Health check using Python's standard library.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
-    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/health', timeout=4)" || exit 1
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.environ.get('PORT', '8000') + '/health', timeout=4)" || exit 1
 
-# Start the FastAPI service with uvicorn.
-# --app-dir app: main.py imports its helper as `from utils import ...`
-# Shell form so ${PORT} is expanded; exec keeps uvicorn as PID 1 (receives stop signals)
-CMD ["sh", "-c", "exec uvicorn main:app --app-dir app --host 0.0.0.0 --port ${PORT}"]
+# Start FastAPI using the package-qualified import.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

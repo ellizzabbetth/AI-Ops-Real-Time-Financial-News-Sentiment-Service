@@ -30,6 +30,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel
+
 from .utils import load_classifier
 
 # Plain "%(message)s" format: each message is already a complete JSON object
@@ -279,6 +280,11 @@ def run_predictions(texts: list[str]) -> list[PredictionResult]:
         raise
 
 
+def run_prediction(text: str) -> PredictionResult:
+    """Classify one text and return its prediction with measured latency."""
+    return run_predictions([text])[0]
+
+
 @app.get("/metrics")
 def metrics() -> Response:
     """
@@ -350,7 +356,7 @@ def predict(request: PredictRequest) -> PredictionResult:
     require_model()
     if not request.text.strip():
         raise HTTPException(status_code=422, detail="Text must not be empty")
-    return run_predictions([request.text])[0]
+    return run_prediction(request.text)
 
 
 @app.post("/predict/batch", response_model=list[PredictionResult])

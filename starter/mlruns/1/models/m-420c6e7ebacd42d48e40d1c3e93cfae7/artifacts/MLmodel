@@ -1,0 +1,38 @@
+artifact_path: /workspace/code/starter/mlruns/1/models/m-420c6e7ebacd42d48e40d1c3e93cfae7/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.transformers
+    python_version: 3.12.3
+  transformers:
+    code: null
+    components:
+    - tokenizer
+    instance_type: TextClassificationPipeline
+    model_binary: model
+    pipeline_model_type: BertForSequenceClassification
+    source_model_name: baptle/FinBERT_market_based
+    task: text-classification
+    tokenizer_type: BertTokenizer
+    torch_dtype: torch.float32
+    transformers_version: 5.12.1
+is_signature_from_type_hint: false
+mlflow_version: 3.14.0
+model_id: m-420c6e7ebacd42d48e40d1c3e93cfae7
+model_size_bytes: 438677942
+model_uuid: m-420c6e7ebacd42d48e40d1c3e93cfae7
+prompts: null
+run_id: ac883696a519468bb5babcd61af44a96
+saved_input_example_info:
+  artifact_path: input_example.json
+  serving_input_path: serving_input_example.json
+  type: json_object
+signature:
+  inputs: '[{"type": "string", "required": true}]'
+  outputs: '[{"type": "string", "name": "label", "required": true}, {"type": "double",
+    "name": "score", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-11 11:40:51.055140'

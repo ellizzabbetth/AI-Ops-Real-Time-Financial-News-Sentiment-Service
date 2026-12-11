@@ -1,39 +1,8 @@
-# Python
+.env
+.env.*
+!.env.example
 __pycache__/
 *.py[cod]
-*.egg-info/
-.eggs/
-dist/
-build/
-*.egg
+.pytest_cache/
+.ruff_cache/
 .venv/
-venv/
-env/
-
-# Env
-.env
-
-# DVC
-/models
-*.dvc
-!.dvc
-!.dvc/
-!.dvcignore
-
-# MLflow
-mlruns/
-mlartifacts/
-
-# Docker
-*.log
-
-# OS
-.DS_Store
-.idea/
-.vscode/
-
-# Local MLflow tracking database
-mlflow.db
-
-# Local MLflow tracking database
-mlflow.db

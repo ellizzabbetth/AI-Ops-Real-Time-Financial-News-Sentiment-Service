@@ -27,7 +27,7 @@ services:
       # localhost is the container itself, so reach the host's MLflow instead.
       MLFLOW_TRACKING_URI: http://host.docker.internal:5000
     volumes:
-      - ./mlruns:/app/mlruns:ro
+      - ./mlruns:/workspace/code/starter/mlruns:ro
       - ./mlartifacts:/app/mlartifacts:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"

@@ -13,6 +13,8 @@ import json
 import os
 import sys
 
+from requests.exceptions import RequestException
+
 
 def download_and_patch_model(model_id: str) -> None:
     """
@@ -53,7 +55,14 @@ def check_model():
         assert result and result[0]["label"] in {"positive", "negative", "neutral"}
         print(f"Model loaded and inference OK  -->  {result[0]}")
         return True
-    except Exception as e:
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        ImportError,
+        AssertionError,
+        RequestException,
+    ) as e:
         print(f"[FAIL] Model check failed: {e}")
         return False
 
