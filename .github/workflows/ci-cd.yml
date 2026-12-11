@@ -1,3 +1,4 @@
+```yaml
 name: test-and-deploy
 
 on:
@@ -100,20 +101,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install "dvc[s3]"
-
-      # Only needed if the DVC remote is private (e.g. S3).
-      # Remove this step and `dvc pull` if data is in Git or fetched by a pipeline stage.
-      - name: Configure AWS credentials (for DVC remote)
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: ${{ secrets.AWS_REGION }}
-
-      - name: Pull DVC-tracked data
-        run: dvc pull
+          python -m pip install dvc
 
       - name: Reproduce DVC pipeline
         run: dvc repro
@@ -145,7 +133,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push image
+      - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: ./starter
@@ -191,3 +179,4 @@ jobs:
           service: ${{ env.ECS_SERVICE }}
           cluster: ${{ env.ECS_CLUSTER }}
           wait-for-service-stability: true
+```
