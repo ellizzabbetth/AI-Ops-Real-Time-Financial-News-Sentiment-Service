@@ -6,3 +6,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+.env
+.ruff_cache/
+.pytest_cache/
