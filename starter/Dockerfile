@@ -8,6 +8,11 @@ ENV PIP_NO_CACHE_DIR=1 \
 
 WORKDIR /app
 
+# Install native build tools required by fasttext.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies from requirements.txt
 COPY requirements.txt .
 
